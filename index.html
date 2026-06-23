@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aipy高考智能体合集 — 备考全流程AI助手</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --warm-50:#fef9f0;--warm-100:#fef3e0;--warm-200:#fde8c8;--warm-300:#fcd9a8;
+  --warm-400:#fbc47e;--warm-500:#f9a84c;--warm-600:#f08c2e;--warm-700:#d46f1a;
+  --warm-800:#b05814;--warm-900:#8f4710;
+  --cream-50:#fffdf7;--cream-100:#fff9eb;--cream-200:#fff3d6;
+  --brown-50:#faf6f1;--brown-100:#f2e8dc;--brown-600:#8b6914;--brown-800:#5c430c;
+  --text-main:#2a1f0e;
+  --text-sub:#4a3a24;
+  --text-muted:#7a6a54;
+  /* 志愿填报：浅橙底色 + 深色字 */
+  --zhiyuan-bg:#fff0e0;
+  --zhiyuan-text:#5c2d0a;
+  --zhiyuan-accent:#8b3a0a;
+  --cat-bg-beikao:#f8fafc;
+  --cat-bg-gufen:#f0fdf4;
+  --cat-bg-yuanxiao:#fdf2f8;
+  --cat-bg-teshu:#f5f3ff;
+  --cat-bg-shengya:#ecfeff;
+  --cat-bg-zhengce:#fefce8;
+  --bg-page:linear-gradient(180deg,#fffdf7 0%,#fef9f0 30%,#fef3e0 100%);
+  --card-bg:#ffffff;
+  --card-shadow:0 4px 24px rgba(139,105,20,0.10);
+  --border-light:#e8dcc8;
+  --radius-lg:18px;--radius-md:12px;--radius-sm:8px;
+  --transition:0.25s cubic-bezier(0.4,0,0.2,1);
+  --fs-body:16px;
+  --fs-table:0.92rem;
+  --fs-name:0.95rem;
+  --fs-cat:0.95rem;
+}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg-page);color:var(--text-main);line-height:1.7;
+  min-height:100vh;font-size:var(--fs-body);
+}
+.page-header{
+  background:linear-gradient(135deg,#f9a84c 0%,#f08c2e 30%,#d46f1a 60%,#b05814 100%);
+  padding:36px 24px 30px;text-align:center;color:#fff;position:relative;overflow:hidden;
+}
+.page-header::before{
+  content:'';position:absolute;top:-60px;right:-40px;width:220px;height:220px;
+  border-radius:50%;background:rgba(255,255,255,0.06);
+}
+.page-header::after{
+  content:'';position:absolute;bottom:-30px;left:-30px;width:160px;height:160px;
+  border-radius:50%;background:rgba(255,255,255,0.04);
+}
+.page-header-inner{position:relative;z-index:1;max-width:900px;margin:0 auto;}
+.page-header h1{
+  font-size:2rem;font-weight:800;letter-spacing:0.03em;margin-bottom:4px;
+  text-shadow:0 2px 8px rgba(0,0,0,0.15);
+}
+.page-header .subtitle{
+  font-size:1rem;opacity:0.92;font-weight:400;letter-spacing:0.02em;
+}
+.table-wrapper{
+  max-width:1340px;margin:24px auto 40px;padding:0 20px;
+  background:var(--card-bg);border-radius:var(--radius-lg);
+  box-shadow:var(--card-shadow);overflow:hidden;
+}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{
+  width:100%;border-collapse:collapse;min-width:780px;table-layout:auto;
+}
+thead th{
+  background:linear-gradient(135deg,#f9a84c 0%,#f08c2e 100%);
+  color:#fff;font-weight:700;font-size:0.95rem;padding:16px 18px;
+  text-align:left;white-space:nowrap;position:sticky;top:0;z-index:2;
+  letter-spacing:0.03em;
+}
+thead th:first-child{border-radius:var(--radius-lg) 0 0 0;}
+thead th:last-child{border-radius:0 var(--radius-lg) 0 0;}
+tbody td{
+  padding:15px 18px;vertical-align:middle;
+  font-size:var(--fs-table);color:var(--text-sub);
+  line-height:1.7;border-bottom:1px solid var(--border-light);
+  word-break:break-word;
+}
+tbody tr{transition:background var(--transition);}
+/* ===== 各分类底色 ===== */
+tbody tr.row-beikao td{background:var(--cat-bg-beikao);}
+tbody tr.row-gufen td{background:var(--cat-bg-gufen);}
+tbody tr.row-yuanxiao td{background:var(--cat-bg-yuanxiao);}
+tbody tr.row-teshu td{background:var(--cat-bg-teshu);}
+tbody tr.row-shengya td{background:var(--cat-bg-shengya);}
+tbody tr.row-zhengce td{background:var(--cat-bg-zhengce);}
+/* ===== 志愿填报类 — 浅橙底色 + 深色字体 ===== */
+tbody tr.row-zhiyuan td{
+  background:var(--zhiyuan-bg);
+  color:var(--zhiyuan-text);
+}
+tbody tr.row-zhiyuan .name-cell{
+  color:var(--zhiyuan-accent);
+  font-weight:800;
+}
+tbody tr.row-zhiyuan .desc-cell{
+  color:var(--zhiyuan-text);
+}
+tbody tr.row-zhiyuan .scene-tag{
+  background:#ffe4c8;
+  color:var(--zhiyuan-accent);
+  font-weight:600;
+}
+/* ===== 悬停 ===== */
+tbody tr:hover td{filter:brightness(0.95);}
+/* ===== 分类单元格 ===== */
+.cat-cell{
+  font-weight:800;font-size:var(--fs-cat);
+  text-align:center;vertical-align:middle!important;
+  white-space:nowrap;min-width:100px;padding:15px 14px!important;
+  letter-spacing:0.04em;
+}
+tbody tr.row-beikao .cat-cell{color:#3b5998;background:var(--cat-bg-beikao);}
+tbody tr.row-gufen .cat-cell{color:#166534;background:var(--cat-bg-gufen);}
+tbody tr.row-zhiyuan .cat-cell{color:var(--zhiyuan-accent);background:var(--zhiyuan-bg);font-weight:900;}
+tbody tr.row-yuanxiao .cat-cell{color:#9d174d;background:var(--cat-bg-yuanxiao);}
+tbody tr.row-teshu .cat-cell{color:#5b21b6;background:var(--cat-bg-teshu);}
+tbody tr.row-shengya .cat-cell{color:#0e7490;background:var(--cat-bg-shengya);}
+tbody tr.row-zhengce .cat-cell{color:#854d0e;background:var(--cat-bg-zhengce);}
+.name-cell{
+  font-weight:700;color:var(--text-main);font-size:var(--fs-name);
+  min-width:150px;white-space:nowrap;
+}
+.desc-cell{min-width:240px;color:var(--text-sub);}
+.scene-cell{min-width:170px;}
+.scene-tag{
+  display:inline-block;background:var(--cream-100);
+  color:var(--brown-600);font-size:0.8rem;
+  padding:5px 12px;border-radius:16px;font-weight:600;
+  white-space:nowrap;
+}
+.footer-note{
+  max-width:1200px;margin:0 auto 40px;padding:0 20px;
+  text-align:center;color:var(--text-muted);font-size:0.85rem;
+}
+.footer-note p{margin:4px 0;}
+@media(max-width:768px){
+  .page-header h1{font-size:1.5rem;}
+  .page-header{padding:24px 16px 20px;}
+  .page-header .subtitle{font-size:0.9rem;}
+  table{min-width:650px;}
+  thead th,tbody td{padding:12px 14px;font-size:0.85rem;}
+  .cat-cell{min-width:75px;font-size:0.85rem;}
+  .name-cell{min-width:120px;font-size:0.85rem;}
+  .desc-cell{min-width:180px;}
+  .scene-cell{min-width:140px;}
+}
+@media print{
+  body{background:#fff;}
+  .page-header{background:#f9a84c!important;-webkit-print-color-adjust:exact;}
+  tbody tr.row-zhiyuan td{background:#fff0e0!important;-webkit-print-color-adjust:exact;}
+}
+</style>
+</head>
+<body>
+<header class="page-header">
+  <div class="page-header-inner">
+    <h1>🎓 Aipy高考智能体合集</h1>
+    <p class="subtitle">覆盖备考冲刺与志愿填报全阶段，全套 AI 智能助手相伴左右</p>
+  </div>
+</header>
+<div class="table-wrapper">
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>📂 分类</th>
+          <th>🤖 智能体名称</th>
+          <th>📝 详细描述</th>
+          <th>💡 使用场景</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+<footer class="footer-note">
+  <p>💡 以上智能体均可在 AiPy Pro 智能体集市中搜索使用</p>
+  <p>数据持续更新中，具体功能以实际版本为准 · 如有疑问欢迎反馈</p>
+  <p style="margin-top:8px;opacity:0.7;">Generated by <a href="https://www.aipyaipy.com" style="color:var(--text-muted);">AiPy</a> · 本地数据处理，不上传任何信息</p>
+</footer>
+<script>
+var agentsData=[
+  {"name":"高考英语辅导","icon":"🇬🇧","category":"备考冲刺","scene":"英语提分难·听说读写短板","desc":"模拟高三英语辅导老师，辅导英语阅读理解、完形填空、语法填空、写作等问题"},
+  {"name":"高考语文作文智能评分","icon":"📝","category":"备考冲刺","scene":"作文无人批改·提分无门","desc":"AI高考作文评分，支持图片上传识别，依据高考标准输出详细评分报告"},
+  {"name":"高考知识练习答题系统","icon":"✍️","category":"备考冲刺","scene":"刷题效率低·缺乏针对性","desc":"AI智能出题批改，按学科出题，支持错题回顾与历史记录导出"},
+  {"name":"高考语文辅导","icon":"📖","category":"备考冲刺","scene":"语文素养积累慢·答题无套路","desc":"模拟高三语文辅导老师，辅导现代文阅读、古诗文鉴赏、文言文翻译、作文写作等语文问题"},
+  {"name":"高考冲刺学习教练","icon":"🎯","category":"备考冲刺","scene":"复习没方向·自制力差","desc":"AI一对一高考备考引导，五阶段精准突破，基于科学学习方法论定制冲刺计划"},
+  {"name":"高考理科辅导","icon":"🔬","category":"备考冲刺","scene":"理科思维卡壳·解题无思路","desc":"模拟中国高三理科辅导老师，用渐进式教学方法辅导数学、物理、化学、生物等理科问题"},
+  {"name":"高考语文写作思维助手","icon":"🖊️","category":"备考冲刺","scene":"写作卡壳·无从下笔","desc":"AI引导式写作助手，5阶段从挖掘想法到完成文章，支持历史记录与按阶段导出"},
+  {"name":"高考倒计时日程管家","icon":"⏳","category":"备考冲刺","scene":"时间管理混乱·拖延焦虑","desc":"高考倒计时面板+完整日程时间线管理，支持按省份/考生类型加载日程，自定义提醒"},
+  {"name":"高考录取概率计算器","icon":"🧮","category":"估分定位","scene":"填报心里没底·怕滑档","desc":"AI驱动的高考录取概率计算工具，支持单所/批量院校查询、历年位次走势图、风险等级评估"},
+  {"name":"2026高考·全国二卷估分大师","icon":"📐","category":"估分定位","scene":"考后估分不准·心里没底","desc":"2026年全国二卷考生高考估分智能体，支持数学逐题估分、三档模式、分数线对比、报告导出"},
+  {"name":"2026高考位次择校","icon":"🏫","category":"估分定位","scene":"分数出来了不知道能上哪","desc":"输入高考分数，自动换算全省位次排名，基于位次反查近3年可报考院校"},
+  {"name":"2026高考·全国一卷估分大师","icon":"📐","category":"估分定位","scene":"考后估分不准·心里没底","desc":"2026年全国一卷考生高考估分智能体，支持语文和数学逐题估分、三档模式、分数线对比、报告导出"},
+  {"name":"高考志愿填报大师","icon":"🎓","category":"志愿填报","scene":"志愿不会填·怕浪费分数","desc":"填写高考基本信息、理想专业与省份，智能匹配理想大学"},
+  {"name":"高考志愿填报","icon":"⚖️","category":"志愿填报","scene":"选择困难·家人意见不一","desc":"用张雪峰风格消除志愿填报信息差，一键生成冲刺8所+稳妥12所+保底10所共30个志愿方案"},
+  {"name":"高考AI志愿调优师","icon":"🔧","category":"志愿填报","scene":"志愿方案不够完美","desc":"AI驱动志愿方案调优工具，优化现有志愿方案，支持多轮对话、方案版本管理与历史回溯"},
+  {"name":"大学专业兴趣速配","icon":"🎓","category":"志愿填报","scene":"不知道自己对什么专业感兴趣","desc":"AI驱动的专业兴趣匹配工具，调用大模型+联网搜索实时生成个性化专业推荐，帮助考生找到最适合自己的大学专业方向"},
+  {"name":"专业就业前景分析","icon":"💼","category":"志愿填报","scene":"不知道专业毕业后能干啥","desc":"输入专业名称，AI实时分析就业前景：近3年就业率、薪资趋势、行业分布、AI影响评估"},
+  {"name":"大学专业深度解读","icon":"🔎","category":"志愿填报","scene":"选专业迷茫·不了解学什么","desc":"覆盖1600+本科专业，查看学什么、考什么证、就业方向、薪资水平、AI替代风险等"},
+  {"name":"院校对比擂台","icon":"🥊","category":"志愿填报","scene":"几所学校纠结不知怎么选","desc":"多维度院校对比智能体，支持联网搜索最新数据、图表可视化、综合推荐、PDF报告导出"},
+  {"name":"院校风险雷达","icon":"🔍","category":"志愿填报","scene":"怕踩坑野鸡大学","desc":"内置教育部正规高校名单，联网搜索学费、就业率、宿舍条件、退学率等真实信息"},
+  {"name":"高校全景画像","icon":"🏛️","category":"志愿填报","scene":"对大学了解太少·信息片面","desc":"输入任意大学名称，全景呈现录取分数线、招生计划、王牌专业、就业薪资、保研升学等"},
+  {"name":"特殊招生查询工具","icon":"🎨","category":"特殊通道","scene":"艺考体考强基不知道怎么准备","desc":"特殊类型考生升学规划系统，艺考/体考/强基计划招生指南"},
+  {"name":"专项计划直通车","icon":"🚀","category":"特殊通道","scene":"不知道有专项计划·错失机会","desc":"帮符合条件的学生了解和申请国家专项、高校专项、地方专项计划"},
+  {"name":"MBTI专业匹配师","icon":"🧩","category":"志愿填报","scene":"不知道自己适合什么专业","desc":"基于MBTI 16型人格理论，帮你找到性格契合的大学专业方向"},
+  {"name":"2026高考霍兰德志愿测评","icon":"🧭","category":"志愿填报","scene":"兴趣和专业怎么对应","desc":"基于RIASEC六型理论测评兴趣类型，结合分数与省份AI匹配专业院校，生成志愿规划报告"},
+  {"name":"新高考政策问答","icon":"📋","category":"政策资讯","scene":"政策太复杂看不懂","desc":"基于RAG技术的新高考政策智能问答系统，支持31省政策查询、退档风险提醒、志愿填报指导"}
+];
+var catOrder=["志愿填报","估分定位","特殊通道","政策资讯","备考冲刺"];
+var catRowClass={
+  "志愿填报":"row-zhiyuan",
+  "估分定位":"row-gufen",
+  "特殊通道":"row-teshu",
+  "政策资讯":"row-zhengce",
+  "备考冲刺":"row-beikao"
+};
+var grouped={};
+agentsData.forEach(function(a){
+  if(!grouped[a.category]) grouped[a.category]=[];
+  grouped[a.category].push(a);
+});
+var html='';
+catOrder.forEach(function(cat){
+  var items=grouped[cat];
+  if(!items) return;
+  var rowClass=catRowClass[cat]||'';
+  items.forEach(function(a,i){
+    html+='<tr class="'+rowClass+'">';
+    if(i===0){
+      html+='<td class="cat-cell" rowspan="'+items.length+'">'+cat+'</td>';
+    }
+    html+='<td class="name-cell">'+a.icon+' '+a.name+'</td>';
+    html+='<td class="desc-cell">'+a.desc+'</td>';
+    html+='<td class="scene-cell"><span class="scene-tag">💢 '+a.scene+'</span></td>';
+    html+='</tr>';
+  });
+});
+document.getElementById('tableBody').innerHTML=html;
+</script>
+</body>
+</html>
